@@ -1,0 +1,43 @@
+{
+  "xsappname": "project-hierarchy-capm",
+  "tenant-mode": "dedicated",
+  "description": "XSUAA security descriptor for the Project/Task Hierarchy CAPM sample",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Full access: create/edit tasks, update progress, upload/delete attachments"
+    },
+    {
+      "name": "$XSAPPNAME.Display",
+      "description": "Read-only access to the project hierarchy and attachments"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "Admin",
+      "description": "Project Hierarchy Administrator",
+      "scope-references": ["$XSAPPNAME.Admin"]
+    },
+    {
+      "name": "Display",
+      "description": "Project Hierarchy Viewer",
+      "scope-references": ["$XSAPPNAME.Display"]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "ProjectHierarchy_Admin",
+      "description": "Full read/write access to the Project Hierarchy app",
+      "role-template-references": ["$XSAPPNAME.Admin"]
+    },
+    {
+      "name": "ProjectHierarchy_Viewer",
+      "description": "Read-only access to the Project Hierarchy app",
+      "role-template-references": ["$XSAPPNAME.Display"]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.cfapps.*.hana.ondemand.com/**"]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "requires": {
+    "[hybrid]": {
+      "db": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "8e928f8ctrial",
+          "space": "dev",
+          "instance": "project-hierarchy-hdi-container",
+          "key": "project-hierarchy-db"
+        },
+        "kind": "hana-cloud",
+        "vcap": {
+          "name": "db"
+        }
+      },
+      "destinations": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "8e928f8ctrial",
+          "space": "dev",
+          "instance": "project-hierarchy-destination-svc",
+          "key": "project-hierarchy-destination"
+        },
+        "kind": "destinations",
+        "vcap": {
+          "name": "destinations"
+        }
+      },
+      "auth": {
+        "binding": {
+          "type": "cf",
+          "apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
+          "org": "8e928f8ctrial",
+          "space": "dev",
+          "instance": "project-hierarchy-xsuaa",
+          "key": "project-hierarchy-xsuaa"
+        },
+        "kind": "xsuaa-auth",
+        "vcap": {
+          "name": "auth"
+        }
+      }
+    }
+  }
+}

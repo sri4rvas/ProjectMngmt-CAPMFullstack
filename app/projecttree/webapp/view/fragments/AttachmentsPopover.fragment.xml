@@ -1,0 +1,24 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  core:require="{ formatter: 'com/demo/projecttree/model/formatter' }">
+
+  <Popover id="attachmentsPopover" title="{i18n>colAttachments}" placement="Bottom" contentWidth="22rem">
+    <content>
+      <List items="{tree>attachments}" noDataText="{i18n>msgNoAttachments}">
+        <StandardListItem
+          title="{tree>fileName}"
+          description="{= formatter.fileSizeText(${tree>fileSize}) + ' · ' + ${tree>uploadedByName} }"
+          icon="{= formatter.attachmentIcon(${tree>mimeType}) }"
+          type="Active"
+          press="onDownloadAttachment"/>
+      </List>
+    </content>
+    <footer>
+      <Toolbar>
+        <ToolbarSpacer/>
+        <Button text="{i18n>btnDetails}" press="onOpenDetailsFromPopover" type="Emphasized"/>
+      </Toolbar>
+    </footer>
+  </Popover>
+</core:FragmentDefinition>

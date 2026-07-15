@@ -1,0 +1,66 @@
+{
+  "name": "project-hierarchy-capm",
+  "version": "1.0.0",
+  "description": "Sample complex CAPM Node.js application: Project/Task hierarchy tree, custom attachments (no standard attachment plugin), XSUAA security with mocked Admin/Display users.",
+  "repository": "https://example.com/project-hierarchy-capm",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": "^20 || ^22"
+  },
+  "dependencies": {
+    "@cap-js-community/odata-v2-adapter": "^1.13.6",
+    "@cap-js/attachments": "^3.13.1",
+    "@cap-js/hana": "^2",
+    "@sap/cds": "^9.9.1",
+    "@sap/eslint-plugin-ui5-jsdocs": "^2.0.5",
+    "@sap/xsenv": "^6.2.1",
+    "@sap/xssec": "^4.13.0",
+    "@sapui5/ts-types": "^1.92.2",
+    "cuid": "^3.0.0",
+    "eslint": "^10.5.0",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "passport": "^0.7.0"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2",
+    "@sap/cds-dk": "^9",
+    "@sap/ux-specification": "UI5-1.130",
+    "hana-cli": "^1"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "build": "cds build --production",
+    "deploy:hana": "cds deploy --to hana",
+    "bind:hana": "cds bind -2 project-hierarchy-hdi-container:project-hierarchy-db"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "hana"
+      },
+      "auth": {
+        "[development]": {
+          "kind": "mocked",
+          "users": {
+            "admin.hart": {
+              "password": "AdminPass123!",
+              "roles": ["Admin", "authenticated-user"],
+              "tenant": "t1"
+            },
+            "viewer.reed": {
+              "password": "ViewerPass123!",
+              "roles": ["Display", "authenticated-user"],
+              "tenant": "t1"
+            }
+          }
+        },
+        "[production]": {
+          "kind": "xsuaa"
+        }
+      }
+    }
+  }
+}

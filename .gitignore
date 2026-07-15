@@ -1,0 +1,14 @@
+
+# auto generated wildcard
+PurchaseOrder Workzone App/.env1
+
+node_modules/
+node_modules/**/*
+/node_modules
+node_modules/
+mta_archives
+mta_archives/
+app/projecttree/node_modules/
+app/projecttree/dist
+**/node_modules/
+gen

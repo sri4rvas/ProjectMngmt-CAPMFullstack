@@ -1,0 +1,12 @@
+.sapUiResponsiveMargin {
+  margin: 0.5rem 1rem;
+}
+
+#taskTreeTable .sapUiTable td {
+  vertical-align: middle;
+}
+
+.sapUiFontSizeSmall {
+  font-size: 0.75rem;
+  color: #6a6d70;
+}

@@ -1,0 +1,7 @@
+ID,firstName,lastName,email,jobTitle,avatarInitials,isActive
+10000000-0000-0000-0000-000000000001,Maria,Chen,maria.chen@example.com,Program Manager,MC,true
+10000000-0000-0000-0000-000000000002,James,Okafor,james.okafor@example.com,Lead Architect,JO,true
+10000000-0000-0000-0000-000000000003,Priya,Nair,priya.nair@example.com,UX Designer,PN,true
+10000000-0000-0000-0000-000000000004,Tom,Berger,tom.berger@example.com,Backend Engineer,TB,true
+10000000-0000-0000-0000-000000000005,Sofia,Ramirez,sofia.ramirez@example.com,QA Lead,SR,true
+10000000-0000-0000-0000-000000000006,Liam,Walsh,liam.walsh@example.com,Infrastructure Engineer,LW,false

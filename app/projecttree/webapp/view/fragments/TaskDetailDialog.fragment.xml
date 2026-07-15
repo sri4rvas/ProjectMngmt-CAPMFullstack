@@ -1,0 +1,144 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout.form"
+  core:require="{ formatter: 'com/demo/projecttree/model/formatter' }">
+
+  <Dialog
+    id="taskDetailDialog"
+    title="{i18n>dialogTitle}"
+    contentWidth="42rem"
+    contentHeight="38rem"
+    resizable="true"
+    draggable="true">
+
+    <content>
+      <IconTabBar id="detailTabBar" expandable="false">
+        <items>
+
+          <!-- ============ General + Schedule + Financials ============ -->
+          <IconTabFilter text="{i18n>sectionGeneral}" icon="sap-icon://hint" key="general">
+            <layout:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4" emptySpanL="1" emptySpanM="1">
+              <core:Title text="{i18n>sectionGeneral}"/>
+              <Label text="{i18n>colTitle}"/>
+              <HBox alignItems="Center">
+                <core:Icon src="{= formatter.typeIcon(${tree>type}) }" class="sapUiTinyMarginEnd"/>
+                <Text text="{tree>title}"/>
+              </HBox>
+              <Label text="Description"/>
+              <Text text="{tree>description}"/>
+              <Label text="{i18n>colType}"/>
+              <Text text="{tree>type}"/>
+              <Label text="{i18n>colStatus}"/>
+              <ObjectStatus text="{tree>status}" state="{= formatter.statusState(${tree>status}) }" icon="{= formatter.statusIcon(${tree>status}) }"/>
+              <Label text="{i18n>colPriority}"/>
+              <ObjectStatus text="{tree>priority}" state="{= formatter.priorityState(${tree>priority}) }" icon="{= formatter.priorityIcon(${tree>priority}) }"/>
+              <Label text="{i18n>colOwner}"/>
+              <HBox alignItems="Center">
+                <Avatar initials="{tree>ownerInitials}" displaySize="XS" class="sapUiTinyMarginEnd"/>
+                <Text text="{tree>ownerName}"/>
+              </HBox>
+              <Label text="Tags"/>
+              <Text text="{tree>tags}"/>
+
+              <core:Title text="{i18n>sectionSchedule}"/>
+              <Label text="{i18n>colPlannedStart}"/>
+              <Text text="{= formatter.dateText(${tree>plannedStart}) }"/>
+              <Label text="{i18n>colPlannedEnd}"/>
+              <ObjectStatus text="{= formatter.dateText(${tree>plannedEnd}) }" state="{= formatter.daysRemainingState(${tree>daysRemaining}) }"/>
+              <Label text="Days Remaining"/>
+              <Text text="{= formatter.daysRemainingText(${tree>daysRemaining}) }"/>
+              <Label text="Actual Start"/>
+              <Text text="{= formatter.dateText(${tree>actualStart}) }"/>
+              <Label text="{i18n>colActualEnd}"/>
+              <Text text="{= formatter.dateTimeText(${tree>actualEnd}) }"/>
+
+              <core:Title text="{i18n>sectionFinancials}"/>
+              <Label text="Planned Budget"/>
+              <Text text="{= formatter.currencyText(${tree>budgetPlanned}, ${tree>currency}) }"/>
+              <Label text="Actual Spend"/>
+              <ObjectNumber number="{= formatter.currencyText(${tree>budgetActual}, ${tree>currency}) }" state="{= formatter.budgetState(${tree>budgetPlanned}, ${tree>budgetActual}) }"/>
+              <Label text="{i18n>colHealth}"/>
+              <HBox alignItems="Center">
+                <core:Icon src="{= formatter.healthIcon(${tree>healthScore}) }" color="{= formatter.healthColor(${tree>healthScore}) }" class="sapUiTinyMarginEnd"/>
+                <Text text="{= formatter.healthText(${tree>healthScore}) }"/>
+              </HBox>
+            </layout:SimpleForm>
+
+            <Panel headerText="Update Progress" class="sapUiResponsiveMargin" visible="{view>/isAdmin}">
+              <HBox alignItems="Center" justifyContent="SpaceBetween">
+                <Slider
+                  id="progressSlider"
+                  width="65%"
+                  min="0" max="100" step="5"
+                  value="{tree>progressPercent}"
+                  showAdvancedTooltip="true"
+                  showHandleTooltip="true"
+                  enableTickmarks="true"/>
+                <Button text="{i18n>btnSave}" type="Emphasized" press="onSaveProgress"/>
+              </HBox>
+            </Panel>
+          </IconTabFilter>
+
+          <!-- ============ Custom Attachment Section (NOT UploadCollection/UploadSet) ============ -->
+          <IconTabFilter text="{i18n>sectionAttachments}" icon="sap-icon://attachment" key="attachments">
+            <VBox class="sapUiSmallMargin">
+
+              <Toolbar>
+                <Title text="{i18n>sectionAttachments}" level="H3"/>
+                <ToolbarSpacer/>
+                <Button
+                  text="{i18n>btnAddAttachment}"
+                  icon="sap-icon://add-document"
+                  type="Emphasized"
+                  visible="{view>/isAdmin}"
+                  press="onTriggerFileSelect"/>
+              </Toolbar>
+
+              <!-- Hidden native file input driving a custom (non-plugin) upload flow -->
+              <core:HTML id="hiddenFileInputHtml" content="&lt;input type='file' id='hiddenFileInput' style='display:none' /&gt;" afterRendering="onFileInputRendered"/>
+
+              <ProgressIndicator
+                id="uploadProgressIndicator"
+                visible="{view>/uploadInProgress}"
+                percentValue="{view>/uploadPercent}"
+                displayValue="{i18n>msgUploading}"
+                state="Information"
+                class="sapUiTinyMarginTop sapUiTinyMarginBottom"/>
+
+              <List
+                id="attachmentsList"
+                items="{tree>attachments}"
+                noDataText="{i18n>msgNoAttachments}"
+                class="sapUiTinyMarginTop">
+                <CustomListItem>
+                  <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="sapUiTinyMargin">
+                    <HBox alignItems="Center">
+                      <core:Icon src="{= formatter.attachmentIcon(${tree>mimeType}) }" size="1.5rem" class="sapUiSmallMarginEnd"/>
+                      <VBox>
+                        <Text text="{tree>fileName}" class="sapUiTinyMarginBottom"/>
+                        <Text text="{= formatter.fileSizeText(${tree>fileSize}) + ' · ' + ${tree>uploadedByName} }" class="sapUiFontSizeSmall"/>
+                      </VBox>
+                    </HBox>
+                    <HBox alignItems="Center">
+                      <Button icon="sap-icon://download" tooltip="{i18n>btnDownload}" type="Transparent" press="onDownloadAttachment"/>
+                      <Button icon="sap-icon://delete" tooltip="{i18n>btnRemove}" type="Transparent" visible="{view>/isAdmin}" press="onDeleteAttachment"/>
+                    </HBox>
+                  </HBox>
+                </CustomListItem>
+              </List>
+            </VBox>
+          </IconTabFilter>
+
+        </items>
+      </IconTabBar>
+    </content>
+
+    <beginButton>
+      <Button text="{i18n>btnDelete}" type="Reject" visible="{view>/isAdmin}" press="onDeleteTask"/>
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>btnClose}" press="onCloseDetails"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

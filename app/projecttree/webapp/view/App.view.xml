@@ -1,0 +1,218 @@
+<mvc:View
+  controllerName="com.demo.projecttree.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:table="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  core:require="{ formatter: 'com/demo/projecttree/model/formatter' }"
+  displayBlock="true">
+
+  <Shell id="shell">
+    <App id="app">
+      <Page id="page" title="{i18n>headerTitle}" class="sapUiResponsivePadding--header">
+
+        <customHeader>
+          <Bar>
+            <contentLeft>
+              <core:Icon src="sap-icon://tree" size="1.6rem" class="sapUiTinyMarginBegin"/>
+              <Title text="{i18n>headerTitle}" level="H2" class="sapUiTinyMarginBegin"/>
+            </contentLeft>
+            <contentRight>
+              <ObjectStatus
+                text="{= ${view>/isAdmin} ? ${i18n>roleAdmin} : ${i18n>roleDisplay} }"
+                state="{= ${view>/isAdmin} ? 'Success' : 'None' }"
+                icon="{= ${view>/isAdmin} ? 'sap-icon://permission' : 'sap-icon://display' }"
+                class="sapUiTinyMarginEnd"/>
+              <Avatar
+                initials="{view>/userInitials}"
+                displaySize="XS"
+                class="sapUiTinyMarginEnd"/>
+              <Text text="{view>/userName}" class="sapUiTinyMarginEnd sapUiTinyMarginTop"/>
+              <Button icon="sap-icon://log" tooltip="{i18n>logout}" press="onLogout" type="Transparent"/>
+            </contentRight>
+          </Bar>
+        </customHeader>
+
+        <subHeader>
+          <Toolbar>
+            <SearchField id="searchField" width="16rem" placeholder="{i18n>searchPlaceholder}" liveChange="onSearch"/>
+            <ToolbarSpacer/>
+            <Button icon="sap-icon://expand-all" text="{i18n>expandAll}" press="onExpandAll" type="Transparent"/>
+            <Button icon="sap-icon://collapse-all" text="{i18n>collapseAll}" press="onCollapseAll" type="Transparent"/>
+            <Button
+              icon="sap-icon://add"
+              text="{i18n>addProject}"
+              press="onAddProject"
+              type="Emphasized"
+              visible="{view>/isAdmin}"/>
+          </Toolbar>
+        </subHeader>
+
+        <content>
+          <IconTabBar id="statusFilterBar" selectedKey="All" select="onStatusFilterSelect" expandable="false" class="sapUiTinyMarginBottom">
+            <items>
+              <IconTabFilter key="All" text="All" icon="sap-icon://list"/>
+              <IconTabFilter key="InProgress" text="In Progress" icon="sap-icon://in-progress" iconColor="Neutral"/>
+              <IconTabFilter key="AtRisk" text="At Risk" icon="sap-icon://alert" iconColor="Critical"/>
+              <IconTabFilter key="Blocked" text="Blocked" icon="sap-icon://error" iconColor="Negative"/>
+              <IconTabFilter key="Completed" text="Completed" icon="sap-icon://complete" iconColor="Positive"/>
+            </items>
+          </IconTabBar>
+
+          <table:TreeTable
+            id="taskTreeTable"
+            rows="{path: 'tree>/tasks', parameters: {arrayNames: ['children']}}"
+            selectionMode="Single"
+            visibleRowCount="15"
+            enableColumnReordering="true"
+            class="sapUiResponsiveMargin"
+            ariaLabelledBy="pageTitleId">
+
+            <table:columns>
+
+              <table:Column width="20rem" sortProperty="title">
+                <Label text="{i18n>colTitle}"/>
+                <table:template>
+                  <HBox alignItems="Center">
+                    <core:Icon src="{= formatter.typeIcon(${tree>type}) }" class="sapUiTinyMarginEnd"/>
+                    <Text text="{tree>title}" wrapping="false"/>
+                    <core:Icon
+                      src="sap-icon://flag"
+                      color="#BB0000"
+                      visible="{tree>isCritical}"
+                      class="sapUiTinyMarginBegin"
+                      tooltip="Critical"/>
+                  </HBox>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="7rem" sortProperty="type">
+                <Label text="{i18n>colType}"/>
+                <table:template>
+                  <Text text="{tree>type}"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="9rem" sortProperty="status">
+                <Label text="{i18n>colStatus}"/>
+                <table:template>
+                  <ObjectStatus
+                    text="{tree>status}"
+                    state="{= formatter.statusState(${tree>status}) }"
+                    icon="{= formatter.statusIcon(${tree>status}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="7rem" sortProperty="priority">
+                <Label text="{i18n>colPriority}"/>
+                <table:template>
+                  <ObjectStatus
+                    text="{tree>priority}"
+                    state="{= formatter.priorityState(${tree>priority}) }"
+                    icon="{= formatter.priorityIcon(${tree>priority}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="9rem">
+                <Label text="{i18n>colOwner}"/>
+                <table:template>
+                  <HBox alignItems="Center">
+                    <Avatar initials="{tree>ownerInitials}" displaySize="XS" class="sapUiTinyMarginEnd"/>
+                    <Text text="{tree>ownerName}"/>
+                  </HBox>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="12rem">
+                <Label text="{i18n>colProgress}"/>
+                <table:template>
+                  <ProgressIndicator
+                    percentValue="{tree>progressPercent}"
+                    displayValue="{= ${tree>progressPercent} + '%' }"
+                    state="{= formatter.progressState(${tree>progressPercent}, ${tree>status}) }"
+                    width="100%"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="8rem" sortProperty="plannedStart">
+                <Label text="{i18n>colPlannedStart}"/>
+                <table:template>
+                  <Text text="{= formatter.dateText(${tree>plannedStart}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="8rem" sortProperty="plannedEnd">
+                <Label text="{i18n>colPlannedEnd}"/>
+                <table:template>
+                  <ObjectStatus
+                    text="{= formatter.dateText(${tree>plannedEnd}) }"
+                    state="{= formatter.daysRemainingState(${tree>daysRemaining}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="11rem" sortProperty="actualEnd">
+                <Label text="{i18n>colActualEnd}"/>
+                <table:template>
+                  <Text text="{= formatter.dateTimeText(${tree>actualEnd}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="13rem">
+                <Label text="{i18n>colBudget}"/>
+                <table:template>
+                  <ObjectNumber
+                    number="{= formatter.currencyText(${tree>budgetActual}, ${tree>currency}) }"
+                    state="{= formatter.budgetState(${tree>budgetPlanned}, ${tree>budgetActual}) }"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="8rem">
+                <Label text="{i18n>colHealth}"/>
+                <table:template>
+                  <HBox alignItems="Center">
+                    <core:Icon
+                      src="{= formatter.healthIcon(${tree>healthScore}) }"
+                      color="{= formatter.healthColor(${tree>healthScore}) }"
+                      class="sapUiTinyMarginEnd"/>
+                    <Text text="{= formatter.healthText(${tree>healthScore}) }"/>
+                  </HBox>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="6rem" hAlign="Center">
+                <Label text="{i18n>colFlags}"/>
+                <table:template>
+                  <core:Icon
+                    src="sap-icon://milestone"
+                    visible="{tree>isMilestone}"
+                    tooltip="Milestone"
+                    color="#0a6ed1"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="8rem" hAlign="Center">
+                <Label text="{i18n>colAttachments}"/>
+                <table:template>
+                  <Button
+                    icon="sap-icon://attachment"
+                    text="{= (${tree>attachments} ? ${tree>attachments}.length : 0) }"
+                    type="Transparent"
+                    press="onOpenAttachmentsPopover"/>
+                </table:template>
+              </table:Column>
+
+              <table:Column width="9rem" hAlign="Center">
+                <Label text="{i18n>colActions}"/>
+                <table:template>
+                  <Button icon="sap-icon://detail-view" tooltip="{i18n>btnDetails}" type="Transparent" press="onOpenDetails"/>
+                </table:template>
+              </table:Column>
+
+            </table:columns>
+          </table:TreeTable>
+        </content>
+      </Page>
+    </App>
+  </Shell>
+</mvc:View>
