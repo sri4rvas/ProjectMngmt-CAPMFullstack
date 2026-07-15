@@ -57,6 +57,7 @@
               <IconTabFilter key="AtRisk" text="At Risk" icon="sap-icon://alert" iconColor="Critical"/>
               <IconTabFilter key="Blocked" text="Blocked" icon="sap-icon://error" iconColor="Negative"/>
               <IconTabFilter key="Completed" text="Completed" icon="sap-icon://complete" iconColor="Positive"/>
+              <IconTabFilter key="Obsolete" text="Obsolete" icon="sap-icon://decline" iconColor="Neutral"/>
             </items>
           </IconTabBar>
 
@@ -66,8 +67,49 @@
             selectionMode="Single"
             visibleRowCount="15"
             enableColumnReordering="true"
+            beforeOpenContextMenu="onBeforeOpenContextMenu"
             class="sapUiResponsiveMargin"
             ariaLabelledBy="pageTitleId">
+
+            <table:contextMenu>
+              <Menu>
+                <MenuItem
+                  text="{i18n>menuAddPhase}"
+                  icon="sap-icon://add"
+                  visible="{= ${view>/isAdmin} &amp;&amp; ${tree>type} === 'Project' }"
+                  press="onAddChildFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuAddTask}"
+                  icon="sap-icon://add"
+                  visible="{= ${view>/isAdmin} &amp;&amp; ${tree>type} === 'Phase' }"
+                  press="onAddChildFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuAddSubtask}"
+                  icon="sap-icon://add"
+                  visible="{= ${view>/isAdmin} &amp;&amp; ${tree>type} === 'Task' }"
+                  press="onAddChildFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuEdit}"
+                  icon="sap-icon://edit"
+                  visible="{view>/isAdmin}"
+                  press="onEditFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuMarkObsolete}"
+                  icon="sap-icon://decline"
+                  visible="{= ${view>/isAdmin} &amp;&amp; ${tree>status} !== 'Obsolete' }"
+                  press="onMarkObsoleteFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuRestore}"
+                  icon="sap-icon://restart"
+                  visible="{= ${view>/isAdmin} &amp;&amp; ${tree>status} === 'Obsolete' }"
+                  press="onRestoreFromMenu"/>
+                <MenuItem
+                  text="{i18n>menuDelete}"
+                  icon="sap-icon://delete"
+                  visible="{view>/isAdmin}"
+                  press="onDeleteFromMenu"/>
+              </Menu>
+            </table:contextMenu>
 
             <table:columns>
 
@@ -205,7 +247,10 @@
               <table:Column width="9rem" hAlign="Center">
                 <Label text="{i18n>colActions}"/>
                 <table:template>
-                  <Button icon="sap-icon://detail-view" tooltip="{i18n>btnDetails}" type="Transparent" press="onOpenDetails"/>
+                  <HBox>
+                    <Button icon="sap-icon://detail-view" tooltip="{i18n>btnDetails}" type="Transparent" press="onOpenDetails"/>
+                    <Button icon="sap-icon://overflow" tooltip="{i18n>btnMoreActions}" type="Transparent" visible="{view>/isAdmin}" press="onOpenRowMenu"/>
+                  </HBox>
                 </table:template>
               </table:Column>
 

@@ -31,7 +31,7 @@ project-hierarchy-capm/
 │       ├── view/fragments/
 │       │   ├── TaskDetailDialog.fragment.xml     Full detail dialog + attachment panel
 │       │   ├── AttachmentsPopover.fragment.xml   Quick-view popover
-│       │   └── NewProjectDialog.fragment.xml     Create-project form
+│       │   └── NewTaskDialog.fragment.xml       Create Project/Phase/Task/Subtask form
 │       ├── controller/App.controller.js
 │       └── model/formatter.js
 ├── approuter/                         Single entry point (auth + routing)
@@ -105,15 +105,53 @@ Fiori "Attachments" facet/plugin. Instead:
 
 5 MB upload limit is enforced both client-side and server-side for this sample.
 
-## 5. UI5 controls used
+## 5. Hierarchy management: context menu, create/delete/obsolete, full edit
+
+Right-click any tree row (or use the "..." overflow button in the Actions column, for
+touch/non-right-click use) to get a context menu whose options adapt to that row's level
+and status:
+
+- **Add Phase** — only on a `Project` row
+- **Add Task** — only on a `Phase` row
+- **Add Subtask** — only on a `Task` row (`Subtask` rows are leaf level, no further nesting)
+- **Edit** — opens the detail dialog directly in edit mode
+- **Mark Obsolete** / **Restore** — toggles a soft-delete `Obsolete` status (shown as its
+  own tab in the status `IconTabBar`) without touching child rows, as an alternative to
+  the destructive delete below
+- **Delete** — same recursive `deleteWithChildren` action used elsewhere, removing the
+  row and its entire subtree
+
+All of the above are Admin-only (bound via `@(requires:'Admin')` server-side, and hidden
+client-side via `visible="{view>/isAdmin}"` expressions on each menu item).
+
+Creating a child re-uses one generic dialog (`NewTaskDialog.fragment.xml`) for every
+level — the same dialog serves the toolbar's "Add Project" button (root level, no
+parent) and all three context-menu "Add ..." actions (with `parent_ID` and `type` set
+accordingly), since `Tasks` is a single self-referencing entity regardless of level.
+
+**Full editing**: the detail dialog's "General Information" tab has an **Edit** button
+that swaps read-only `Text`/`ObjectStatus` controls for editable `Input`/`Select`/
+`DatePicker`/`StepInput`/`CheckBox` counterparts (title, description, status, priority,
+owner, planned dates, budget, critical/milestone flags), backed by a new bound action
+`updateTaskDetails`. **Cancel** reverts to a snapshot taken when edit mode was entered;
+**Save** calls the action and merges the result back into the tree.
+
+Internally, all of these mutations (create, delete, obsolete/restore, field edits,
+progress updates) go through a single `_mergeIntoTree`/`_findNodeById` pair in the
+controller that always updates the one underlying `_fullTreeData` structure and then
+re-derives the currently-displayed (possibly filtered) slice from it — this also fixed a
+latent bug where edits made while filtered could be lost on the next filter change.
+
+## 6. UI5 controls used
 
 `Shell`, `App`/`Page`, `Bar` (custom header), `Avatar`, `ObjectStatus`, `IconTabBar` /
-`IconTabFilter` (status filter), `SearchField`, `sap.ui.table.TreeTable`, `ProgressIndicator`,
-`ObjectNumber`, `core.Icon`, `Popover`, `Dialog`, `SimpleForm`, `Slider`, `Select`,
-`DatePicker`, `StepInput`, `TextArea`, `List`/`CustomListItem`/`StandardListItem`,
+`IconTabFilter` (status filter), `SearchField`, `sap.ui.table.TreeTable`, `sap.m.Menu`
+(as the table's `contextMenu` aggregation), `ProgressIndicator`, `ObjectNumber`,
+`core.Icon`, `Popover`, `Dialog`, `SimpleForm`, `Slider`, `Select`, `DatePicker`,
+`StepInput`, `TextArea`, `CheckBox`, `List`/`CustomListItem`/`StandardListItem`,
 `MessageBox`, `MessageToast`, `core.HTML` (custom file input).
 
-## 6. Run locally
+## 7. Run locally
 
 Two ways to run the UI5 app locally:
 
@@ -145,7 +183,7 @@ When deployed to BTP (via Work Zone or an approuter), the same relative
 `project-hierarchy-destination-svc` (pointing at `https://ui5.sap.com`) — so no bootstrap
 change is needed between local dev and BTP.
 
-## 7. Build convention: `deploy_mode: html5-repo` + `cds build --production`
+## 8. Build convention: `deploy_mode: html5-repo` + `cds build --production`
 
 `mta.yaml` uses the standard modern CAP build convention:
 
@@ -174,7 +212,7 @@ purposes here.
 > `@sap/cds-dk`) is already present when `mbt build` runs; if you hit a "cds: command not
 > found" error in a clean CI environment, add `npm ci` as a command before it.
 
-## 8. Accessible via SAP Build Work Zone, standard edition
+## 9. Accessible via SAP Build Work Zone, standard edition
 
 **This is the primary, supported deployment path for this sample** — not the standalone
 approuter. SAP Build Work Zone, standard edition, provides its **own managed application
@@ -261,7 +299,7 @@ of this sample did. Don't deploy both the standalone approuter *and* the Work Zo
 destinations at the same time unless you know you want two separate entry points — it's
 one or the other for a given subaccount setup.
 
-## 9. Notes / things to adapt for a real project
+## 10. Notes / things to adapt for a real project
 
 - The client builds the tree by reading the flat `Tasks` collection once and nesting it
   in JS (`_buildTree` in `App.controller.js`); fine for hundreds of rows, but a

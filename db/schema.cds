@@ -44,6 +44,7 @@ entity Tasks : cuid, managed {
                           Blocked;
                           Completed;
                           Cancelled;
+                          Obsolete;
                         } default 'NotStarted';               // enum, drives icon + color
   priority          : String(10) enum { Low; Medium; High; Critical; } default 'Medium';
 

@@ -30,6 +30,7 @@ sap.ui.define([], function () {
         case "Blocked": return "Error";
         case "Cancelled": return "None";
         case "NotStarted": return "None";
+        case "Obsolete": return "None";
         default: return "None";
       }
     },
@@ -42,6 +43,7 @@ sap.ui.define([], function () {
         case "Blocked": return "sap-icon://error";
         case "Cancelled": return "sap-icon://decline";
         case "NotStarted": return "sap-icon://pending";
+        case "Obsolete": return "sap-icon://cancel";
         default: return "sap-icon://question-mark";
       }
     },

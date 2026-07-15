@@ -27,6 +27,26 @@ service ProjectService {
 
     @(requires: 'Admin')
     action deleteWithChildren();
+
+    @(requires: 'Admin')
+    action markObsolete() returns Tasks;
+
+    @(requires: 'Admin')
+    action restoreFromObsolete() returns Tasks;
+
+    @(requires: 'Admin')
+    action updateTaskDetails(
+      title         : String,
+      description   : String,
+      priority      : String,
+      status        : String,
+      ownerID       : UUID,
+      plannedStart  : Date,
+      plannedEnd    : Date,
+      budgetPlanned : Decimal,
+      isCritical    : Boolean,
+      isMilestone   : Boolean
+    ) returns Tasks;
   };
 
   @restrict: [

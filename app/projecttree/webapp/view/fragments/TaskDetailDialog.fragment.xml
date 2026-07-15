@@ -18,34 +18,79 @@
 
           <!-- ============ General + Schedule + Financials ============ -->
           <IconTabFilter text="{i18n>sectionGeneral}" icon="sap-icon://hint" key="general">
-            <layout:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4" emptySpanL="1" emptySpanM="1">
+
+            <Toolbar>
+              <ToolbarSpacer/>
+              <Button text="{i18n>btnEdit}" icon="sap-icon://edit" type="Emphasized"
+                      visible="{= ${view>/isAdmin} &amp;&amp; !${view>/dialogEditMode} }"
+                      press="onEnterEditMode"/>
+              <Button text="{i18n>btnSave}" icon="sap-icon://save" type="Emphasized"
+                      visible="{= ${view>/dialogEditMode} }"
+                      press="onSaveTaskDetails"/>
+              <Button text="{i18n>btnCancel}"
+                      visible="{= ${view>/dialogEditMode} }"
+                      press="onCancelEditMode"/>
+            </Toolbar>
+
+            <layout:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4" emptySpanL="1" emptySpanM="1">
               <core:Title text="{i18n>sectionGeneral}"/>
+
               <Label text="{i18n>colTitle}"/>
-              <HBox alignItems="Center">
+              <HBox alignItems="Center" visible="{= !${view>/dialogEditMode} }">
                 <core:Icon src="{= formatter.typeIcon(${tree>type}) }" class="sapUiTinyMarginEnd"/>
                 <Text text="{tree>title}"/>
               </HBox>
+              <Input value="{tree>title}" visible="{= ${view>/dialogEditMode} }"/>
+
               <Label text="Description"/>
-              <Text text="{tree>description}"/>
+              <Text text="{tree>description}" visible="{= !${view>/dialogEditMode} }"/>
+              <TextArea value="{tree>description}" rows="3" width="100%" visible="{= ${view>/dialogEditMode} }"/>
+
               <Label text="{i18n>colType}"/>
               <Text text="{tree>type}"/>
+
               <Label text="{i18n>colStatus}"/>
-              <ObjectStatus text="{tree>status}" state="{= formatter.statusState(${tree>status}) }" icon="{= formatter.statusIcon(${tree>status}) }"/>
+              <ObjectStatus text="{tree>status}" state="{= formatter.statusState(${tree>status}) }" icon="{= formatter.statusIcon(${tree>status}) }" visible="{= !${view>/dialogEditMode} }"/>
+              <Select selectedKey="{tree>status}" visible="{= ${view>/dialogEditMode} }">
+                <core:Item key="NotStarted" text="Not Started"/>
+                <core:Item key="InProgress" text="In Progress"/>
+                <core:Item key="AtRisk" text="At Risk"/>
+                <core:Item key="Blocked" text="Blocked"/>
+                <core:Item key="Completed" text="Completed"/>
+                <core:Item key="Cancelled" text="Cancelled"/>
+                <core:Item key="Obsolete" text="Obsolete"/>
+              </Select>
+
               <Label text="{i18n>colPriority}"/>
-              <ObjectStatus text="{tree>priority}" state="{= formatter.priorityState(${tree>priority}) }" icon="{= formatter.priorityIcon(${tree>priority}) }"/>
+              <ObjectStatus text="{tree>priority}" state="{= formatter.priorityState(${tree>priority}) }" icon="{= formatter.priorityIcon(${tree>priority}) }" visible="{= !${view>/dialogEditMode} }"/>
+              <Select selectedKey="{tree>priority}" visible="{= ${view>/dialogEditMode} }">
+                <core:Item key="Low" text="Low"/>
+                <core:Item key="Medium" text="Medium"/>
+                <core:Item key="High" text="High"/>
+                <core:Item key="Critical" text="Critical"/>
+              </Select>
+
               <Label text="{i18n>colOwner}"/>
-              <HBox alignItems="Center">
+              <HBox alignItems="Center" visible="{= !${view>/dialogEditMode} }">
                 <Avatar initials="{tree>ownerInitials}" displaySize="XS" class="sapUiTinyMarginEnd"/>
                 <Text text="{tree>ownerName}"/>
               </HBox>
+              <Select id="editOwnerSelect" selectedKey="{tree>owner_ID}" items="{view>/employees}" visible="{= ${view>/dialogEditMode} }">
+                <core:Item key="{view>ID}" text="{view>firstName} {view>lastName}"/>
+              </Select>
+
               <Label text="Tags"/>
               <Text text="{tree>tags}"/>
 
               <core:Title text="{i18n>sectionSchedule}"/>
               <Label text="{i18n>colPlannedStart}"/>
-              <Text text="{= formatter.dateText(${tree>plannedStart}) }"/>
+              <Text text="{= formatter.dateText(${tree>plannedStart}) }" visible="{= !${view>/dialogEditMode} }"/>
+              <DatePicker value="{tree>plannedStart}" valueFormat="yyyy-MM-dd" displayFormat="medium" visible="{= ${view>/dialogEditMode} }"/>
+
               <Label text="{i18n>colPlannedEnd}"/>
-              <ObjectStatus text="{= formatter.dateText(${tree>plannedEnd}) }" state="{= formatter.daysRemainingState(${tree>daysRemaining}) }"/>
+              <ObjectStatus text="{= formatter.dateText(${tree>plannedEnd}) }" state="{= formatter.daysRemainingState(${tree>daysRemaining}) }" visible="{= !${view>/dialogEditMode} }"/>
+              <DatePicker value="{tree>plannedEnd}" valueFormat="yyyy-MM-dd" displayFormat="medium" visible="{= ${view>/dialogEditMode} }"/>
+
               <Label text="Days Remaining"/>
               <Text text="{= formatter.daysRemainingText(${tree>daysRemaining}) }"/>
               <Label text="Actual Start"/>
@@ -55,13 +100,26 @@
 
               <core:Title text="{i18n>sectionFinancials}"/>
               <Label text="Planned Budget"/>
-              <Text text="{= formatter.currencyText(${tree>budgetPlanned}, ${tree>currency}) }"/>
+              <Text text="{= formatter.currencyText(${tree>budgetPlanned}, ${tree>currency}) }" visible="{= !${view>/dialogEditMode} }"/>
+              <StepInput value="{tree>budgetPlanned}" min="0" max="10000000" step="1000" visible="{= ${view>/dialogEditMode} }"/>
+
               <Label text="Actual Spend"/>
               <ObjectNumber number="{= formatter.currencyText(${tree>budgetActual}, ${tree>currency}) }" state="{= formatter.budgetState(${tree>budgetPlanned}, ${tree>budgetActual}) }"/>
+
               <Label text="{i18n>colHealth}"/>
               <HBox alignItems="Center">
                 <core:Icon src="{= formatter.healthIcon(${tree>healthScore}) }" color="{= formatter.healthColor(${tree>healthScore}) }" class="sapUiTinyMarginEnd"/>
                 <Text text="{= formatter.healthText(${tree>healthScore}) }"/>
+              </HBox>
+
+              <Label text="{i18n>colFlags}"/>
+              <HBox alignItems="Center" visible="{= !${view>/dialogEditMode} }">
+                <core:Icon src="sap-icon://flag" color="#BB0000" visible="{tree>isCritical}" class="sapUiTinyMarginEnd" tooltip="Critical"/>
+                <core:Icon src="sap-icon://milestone" color="#0a6ed1" visible="{tree>isMilestone}" tooltip="Milestone"/>
+              </HBox>
+              <HBox visible="{= ${view>/dialogEditMode} }">
+                <CheckBox text="Critical" selected="{tree>isCritical}" class="sapUiTinyMarginEnd"/>
+                <CheckBox text="Milestone" selected="{tree>isMilestone}"/>
               </HBox>
             </layout:SimpleForm>
 

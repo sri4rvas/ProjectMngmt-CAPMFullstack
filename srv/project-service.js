@@ -107,6 +107,53 @@ module.exports = cds.service.impl(async function (srv) {
   });
 
   // ---------------------------------------------------------------------
+  // Bound actions: markObsolete / restoreFromObsolete - soft-delete without
+  // touching child rows, as an alternative to the hard delete above.
+  // ---------------------------------------------------------------------
+  srv.on('markObsolete', Tasks, async (req) => {
+    const taskID = req.params[0].ID ?? req.params[0];
+    await UPDATE(Tasks).set({ status: 'Obsolete' }).where({ ID: taskID });
+    return SELECT.one.from(Tasks).where({ ID: taskID });
+  });
+
+  srv.on('restoreFromObsolete', Tasks, async (req) => {
+    const taskID = req.params[0].ID ?? req.params[0];
+    await UPDATE(Tasks).set({ status: 'NotStarted' }).where({ ID: taskID });
+    return SELECT.one.from(Tasks).where({ ID: taskID });
+  });
+
+  // ---------------------------------------------------------------------
+  // Bound action: updateTaskDetails - full-form edit (title, description,
+  // priority, status, owner, dates, budget, flags). Only fields actually
+  // provided by the caller are patched, so a partial edit form still works.
+  // ---------------------------------------------------------------------
+  srv.on('updateTaskDetails', Tasks, async (req) => {
+    const taskID = req.params[0].ID ?? req.params[0];
+    const {
+      title, description, priority, status,
+      ownerID, plannedStart, plannedEnd, budgetPlanned,
+      isCritical, isMilestone
+    } = req.data;
+
+    const patch = {};
+    if (title !== undefined) patch.title = title;
+    if (description !== undefined) patch.description = description;
+    if (priority !== undefined) patch.priority = priority;
+    if (status !== undefined) patch.status = status;
+    if (ownerID !== undefined) patch.owner_ID = ownerID || null;
+    if (plannedStart !== undefined) patch.plannedStart = plannedStart;
+    if (plannedEnd !== undefined) patch.plannedEnd = plannedEnd;
+    if (budgetPlanned !== undefined) patch.budgetPlanned = budgetPlanned;
+    if (isCritical !== undefined) patch.isCritical = isCritical;
+    if (isMilestone !== undefined) patch.isMilestone = isMilestone;
+
+    if (Object.keys(patch).length) {
+      await UPDATE(Tasks).set(patch).where({ ID: taskID });
+    }
+    return SELECT.one.from(Tasks).where({ ID: taskID });
+  });
+
+  // ---------------------------------------------------------------------
   // Custom attachment handling (NOT using the standard Attachments plugin)
   // Files travel as base64 strings over the OData action/function and are
   // persisted as LargeBinary in the PROJECTMGMT_SCHEMA.PROJECTMGMT_ATTACHMENTS table.

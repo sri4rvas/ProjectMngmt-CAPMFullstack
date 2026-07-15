@@ -1,0 +1,45 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:layout="sap.ui.layout.form">
+
+  <Dialog id="newTaskDialog" title="{view>/newNodeDialogTitle}" contentWidth="30rem">
+    <content>
+      <layout:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">
+        <Label text="{i18n>colTitle}" required="true"/>
+        <Input id="newTaskTitleInput" placeholder="e.g. Warehouse Automation"/>
+
+        <Label text="Description"/>
+        <TextArea id="newTaskDescInput" rows="3" width="100%"/>
+
+        <Label text="{i18n>colPriority}"/>
+        <Select id="newTaskPrioritySelect" selectedKey="Medium">
+          <core:Item key="Low" text="Low"/>
+          <core:Item key="Medium" text="Medium"/>
+          <core:Item key="High" text="High"/>
+          <core:Item key="Critical" text="Critical"/>
+        </Select>
+
+        <Label text="{i18n>colOwner}"/>
+        <Select id="newTaskOwnerSelect" items="{view>/employees}">
+          <core:Item key="{view>ID}" text="{view>firstName} {view>lastName}"/>
+        </Select>
+
+        <Label text="{i18n>colPlannedStart}"/>
+        <DatePicker id="newTaskStartDate" valueFormat="yyyy-MM-dd" displayFormat="medium"/>
+
+        <Label text="{i18n>colPlannedEnd}"/>
+        <DatePicker id="newTaskEndDate" valueFormat="yyyy-MM-dd" displayFormat="medium"/>
+
+        <Label text="Planned Budget (USD)"/>
+        <StepInput id="newTaskBudgetInput" min="0" max="10000000" step="1000" value="10000"/>
+      </layout:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="{i18n>btnSave}" type="Emphasized" press="onConfirmAddChild"/>
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>btnCancel}" press="onCancelAddChild"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>
